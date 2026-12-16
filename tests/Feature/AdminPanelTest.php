@@ -396,6 +396,67 @@ class AdminPanelTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('Instruktur Bersertifikat');
     }
 
+    public function test_homepage_cards_and_partner_loop_can_be_edited(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(HomepageSettings::class)
+            ->fillForm([
+                'hero.cta_primary_url' => '/lms',
+                'hero.cta_secondary_url' => '#produk',
+                'sections.partners.loop_seconds' => 25,
+                'sections.solutions.items' => [[
+                    'label' => 'Solusi Baru',
+                    'title' => 'AI & Data Sekolah',
+                    'desc' => 'Kurikulum AI terapan untuk siswa.',
+                    'points' => ['Prompting', 'Etika AI'],
+                    'cta_text' => 'Lihat Solusi AI',
+                    'cta_url' => '/katalog',
+                    'icon' => 'cpu',
+                    'color' => 'orange',
+                ]],
+                'sections.tentang.items' => [[
+                    'title' => 'Keunggulan Kustom',
+                    'desc' => 'Pendampingan penuh selama 1 tahun.',
+                    'icon' => 'badge',
+                ]],
+                'sections.why-erlass.items' => [[
+                    'title' => 'Pilar Kustom',
+                    'desc' => 'Berbasis proyek nyata.',
+                ]],
+                'sections.program.items' => [[
+                    'audience' => 'Semua Jenjang',
+                    'title' => 'Program Khusus',
+                    'desc' => 'Disesuaikan kebutuhan sekolah.',
+                    'points' => ['Fleksibel'],
+                    'cta_text' => 'Daftar Program',
+                    'cta_url' => '#contact',
+                    'color' => 'cyan',
+                    'span' => 'lg:col-span-6',
+                ]],
+                'sections.collaborate.items' => [[
+                    'title' => 'Komunitas Guru',
+                    'desc' => 'Jejaring guru teknologi.',
+                    'cta_text' => 'Gabung Komunitas →',
+                    'cta_url' => '/gallery',
+                    'icon' => 'users',
+                    'color' => 'cyan',
+                ]],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        Setting::applyToConfig();
+
+        $this->get('/')->assertOk()
+            ->assertSee('animation-duration: 25s;', false)
+            ->assertSee('AI &amp; Data Sekolah', false)
+            ->assertSee('Keunggulan Kustom')
+            ->assertSee('Pilar Kustom')
+            ->assertSee('Program Khusus')
+            ->assertSee('Komunitas Guru');
+    }
+
     public function test_activity_log_records_admin_changes_and_is_read_only(): void
     {
         $this->actingAs($this->admin);

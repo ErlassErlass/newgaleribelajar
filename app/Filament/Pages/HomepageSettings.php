@@ -5,11 +5,13 @@ namespace App\Filament\Pages;
 use App\Models\Category;
 use App\Models\Partner;
 use App\Models\Setting;
+use App\Support\HomepagePresets;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -27,7 +29,7 @@ use UnitEnum;
 
 /**
  * Homepage content: hero texts & slider photos, the number boxes under the banner,
- * and each section's heading / visibility.
+ * and each section's heading / visibility / cards.
  * Admin and Super Admin only. Saved to settings["homepage"], merged over config/homepage.php.
  */
 class HomepageSettings extends Page
@@ -66,7 +68,7 @@ class HomepageSettings extends Page
         $sections = [];
         foreach (config('homepage.sections') as $key => $sec) {
             $fields = [
-                Toggle::make("sections.$key.visible")->label("Tampilkan bagian ini di beranda")->columnSpanFull(),
+                Toggle::make("sections.$key.visible")->label('Tampilkan bagian ini di beranda')->columnSpanFull(),
             ];
             if (array_key_exists('badge', $sec)) {
                 $fields[] = TextInput::make("sections.$key.badge")->label('Label kecil')->maxLength(80);
@@ -77,6 +79,8 @@ class HomepageSettings extends Page
             if (array_key_exists('subtitle', $sec)) {
                 $fields[] = Textarea::make("sections.$key.subtitle")->label('Deskripsi')->rows(3)->maxLength(600)->columnSpanFull();
             }
+
+            $fields = array_merge($fields, $this->sectionExtraFields($key));
 
             $sections[] = Section::make($sec['label'])
                 ->description('#'.$key)
@@ -95,8 +99,14 @@ class HomepageSettings extends Page
                         TextInput::make('hero.title')->label('Judul')->required()->maxLength(120),
                         TextInput::make('hero.title_highlight')->label('Kata yang diwarnai (setelah judul)')->maxLength(40),
                         Textarea::make('hero.description')->label('Deskripsi')->rows(3)->maxLength(400)->columnSpanFull(),
-                        TextInput::make('hero.cta_primary')->label('Tombol 1 (ke Produk)')->required()->maxLength(40),
-                        TextInput::make('hero.cta_secondary')->label('Tombol 2 (ke Konsultasi)')->required()->maxLength(40),
+                        TextInput::make('hero.cta_primary')->label('Teks Tombol 1 (Sekunder)')->required()->maxLength(40),
+                        TextInput::make('hero.cta_primary_url')->label('Link Tujuan Tombol 1')->required()->maxLength(200)
+                            ->datalist(HomepagePresets::CTA_SUGGESTIONS)
+                            ->helperText('Contoh: /katalog, /lms, #produk, #contact'),
+                        TextInput::make('hero.cta_secondary')->label('Teks Tombol 2 (Utama)')->required()->maxLength(40),
+                        TextInput::make('hero.cta_secondary_url')->label('Link Tujuan Tombol 2')->required()->maxLength(200)
+                            ->datalist(HomepagePresets::CTA_SUGGESTIONS)
+                            ->helperText('Contoh: #contact, /katalog, https://wa.me/...'),
                         FileUpload::make('hero.image')->label('Foto slide pertama (bersama judul di atas)')
                             ->image()->imageEditor()->maxSize(3072)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -141,6 +151,121 @@ class HomepageSettings extends Page
             ]);
     }
 
+    /** Extra per-section fields (card repeaters, photos, marquee speed) inside Tab "Bagian Beranda". */
+    private function sectionExtraFields(string $key): array
+    {
+        return match ($key) {
+            'partners' => [
+                TextInput::make('sections.partners.loop_seconds')
+                    ->label('Durasi 1 putaran looping (detik)')
+                    ->numeric()->minValue(5)->maxValue(180)->default(45)->required()
+                    ->suffix('detik')
+                    ->helperText('Makin kecil angkanya = makin cepat logo sekolah bergerak. Bawaan: 45 detik.'),
+            ],
+            'solutions' => [
+                Repeater::make('sections.solutions.items')
+                    ->label('Kartu Solusi Sekolah')
+                    ->schema([
+                        TextInput::make('label')->label('Label kecil')->maxLength(30)->placeholder('Solusi 01'),
+                        TextInput::make('title')->label('Judul solusi')->required()->maxLength(80),
+                        Select::make('icon')->label('Ikon')->options(HomepagePresets::iconOptions())->default('code')->required()->native(false),
+                        Select::make('color')->label('Warna')->options(HomepagePresets::colorOptions())->default('cyan')->required()->native(false),
+                        Textarea::make('desc')->label('Deskripsi')->rows(2)->required()->maxLength(300)->columnSpanFull(),
+                        TagsInput::make('points')->label('Poin keunggulan (tekan Enter tiap poin)')->columnSpanFull(),
+                        TextInput::make('cta_text')->label('Teks tombol')->required()->maxLength(50)->default('Minta Penawaran Program'),
+                        TextInput::make('cta_url')->label('Link tujuan')->required()->maxLength(200)->default('#contact')
+                            ->datalist(HomepagePresets::CTA_SUGGESTIONS),
+                    ])
+                    ->columns(2)
+                    ->minItems(1)->maxItems(8)
+                    ->addActionLabel('Tambah kartu solusi')
+                    ->reorderable()->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state) => trim(($state['label'] ?? '').' · '.($state['title'] ?? ''), ' ·') ?: null)
+                    ->columnSpanFull(),
+            ],
+            'tentang' => [
+                FileUpload::make('sections.tentang.image')->label('Foto Tentang Kami')
+                    ->image()->imageEditor()->maxSize(3072)
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->disk('uploads')->directory('uploads/home')
+                    ->helperText('Disarankan rasio landscape 16:10, maks. 3 MB.')
+                    ->columnSpanFull(),
+                TextInput::make('sections.tentang.cta_text')->label('Teks tombol konsultasi')->required()->maxLength(60),
+                TextInput::make('sections.tentang.cta_url')->label('Link tujuan tombol')->required()->maxLength(200)
+                    ->datalist(HomepagePresets::CTA_SUGGESTIONS),
+                Repeater::make('sections.tentang.items')
+                    ->label('Kartu Keunggulan Erlass')
+                    ->schema([
+                        TextInput::make('title')->label('Judul keunggulan')->required()->maxLength(80),
+                        Select::make('icon')->label('Ikon')->options(HomepagePresets::iconOptions())->default('clipboard')->required()->native(false),
+                        Textarea::make('desc')->label('Deskripsi')->rows(2)->required()->maxLength(300)->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->minItems(1)->maxItems(8)
+                    ->addActionLabel('Tambah keunggulan')
+                    ->reorderable()->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state) => $state['title'] ?? null)
+                    ->columnSpanFull(),
+            ],
+            'why-erlass' => [
+                Repeater::make('sections.why-erlass.items')
+                    ->label('Kartu Pilar Erlass')
+                    ->helperText('Nomor urut otomatis 1, 2, 3... Kartu terakhir otomatis mendapat highlight biru gradien jika jumlahnya ganjil.')
+                    ->schema([
+                        TextInput::make('title')->label('Judul pilar')->required()->maxLength(80),
+                        Textarea::make('desc')->label('Deskripsi')->rows(2)->required()->maxLength(350),
+                    ])
+                    ->minItems(1)->maxItems(8)
+                    ->addActionLabel('Tambah pilar')
+                    ->reorderable()->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state) => $state['title'] ?? null)
+                    ->columnSpanFull(),
+            ],
+            'program' => [
+                Repeater::make('sections.program.items')
+                    ->label('Kartu Program Pendidikan')
+                    ->schema([
+                        TextInput::make('audience')->label('Label sasaran / audiens')->required()->maxLength(60),
+                        TextInput::make('title')->label('Judul program')->required()->maxLength(80),
+                        Select::make('color')->label('Warna aksen')->options(HomepagePresets::colorOptions())->default('cyan')->required()->native(false),
+                        Select::make('span')->label('Ukuran kartu')->options(HomepagePresets::PROGRAM_SPANS)->default('lg:col-span-2')->required()->native(false),
+                        Textarea::make('desc')->label('Deskripsi')->rows(2)->required()->maxLength(300)->columnSpanFull(),
+                        TagsInput::make('points')->label('Poin program (tekan Enter tiap poin)')->columnSpanFull(),
+                        TextInput::make('cta_text')->label('Teks tombol')->required()->maxLength(50)->default('Konsultasikan Program'),
+                        TextInput::make('cta_url')->label('Link tujuan')->required()->maxLength(200)->default('#contact')
+                            ->datalist(HomepagePresets::CTA_SUGGESTIONS),
+                    ])
+                    ->columns(2)
+                    ->minItems(1)->maxItems(8)
+                    ->addActionLabel('Tambah program')
+                    ->reorderable()->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state) => trim(($state['audience'] ?? '').' · '.($state['title'] ?? ''), ' ·') ?: null)
+                    ->columnSpanFull(),
+            ],
+            'collaborate' => [
+                Repeater::make('sections.collaborate.items')
+                    ->label('Kartu Kemitraan')
+                    ->schema([
+                        TextInput::make('title')->label('Judul mitra')->required()->maxLength(80),
+                        Select::make('icon')->label('Ikon')->options(HomepagePresets::iconOptions())->default('building')->required()->native(false),
+                        Select::make('color')->label('Warna ikon')->options(HomepagePresets::colorOptions())->default('cyan')->required()->native(false),
+                        TextInput::make('cta_text')->label('Teks tombol')->required()->maxLength(60),
+                        TextInput::make('cta_url')->label('Link tujuan')->required()->maxLength(200)->default('#contact')
+                            ->datalist(HomepagePresets::CTA_SUGGESTIONS)
+                            ->columnSpanFull(),
+                        Textarea::make('desc')->label('Deskripsi')->rows(2)->required()->maxLength(300)->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->minItems(1)->maxItems(8)
+                    ->addActionLabel('Tambah kartu kemitraan')
+                    ->reorderable()->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state) => $state['title'] ?? null)
+                    ->columnSpanFull(),
+            ],
+            default => [],
+        };
+    }
+
     /** Explains the live codes, with today's values so the admin sees what each one shows. */
     private static function statTokensHelp(): string
     {
@@ -174,7 +299,7 @@ class HomepageSettings extends Page
                 ->url(route('home'), true),
             Action::make('reset')->label('Kembalikan ke Bawaan')->color('danger')->icon('heroicon-o-arrow-uturn-left')
                 ->requiresConfirmation()
-                ->modalDescription('Semua teks, foto slider, kotak angka, dan pengaturan tampil/sembunyi di beranda dikembalikan ke bawaan.')
+                ->modalDescription('Semua teks, foto slider, kotak angka, kartu, dan pengaturan tampil/sembunyi di beranda dikembalikan ke bawaan.')
                 ->action(function () {
                     Setting::where('key', 'homepage')->first()?->delete();
                     config(['homepage' => require config_path('homepage.php')]);
@@ -189,6 +314,13 @@ class HomepageSettings extends Page
         $state = $this->form->getState();
         $state['hero']['slides'] = array_values($state['hero']['slides'] ?? []);
         $state['stats']['items'] = array_values($state['stats']['items'] ?? []);
+
+        foreach (['solutions', 'tentang', 'why-erlass', 'program', 'collaborate'] as $secKey) {
+            if (isset($state['sections'][$secKey]['items'])) {
+                $state['sections'][$secKey]['items'] = array_values($state['sections'][$secKey]['items']);
+            }
+        }
+
         // Labels are form captions, not content
         foreach ($state['sections'] ?? [] as $key => $sec) {
             unset($state['sections'][$key]['label']);
