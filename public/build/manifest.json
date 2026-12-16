@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CCGMAHEU.css",
+    "file": "assets/app-CX4moXuE.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,7 +9,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CxoqkI5c.js",
+    "file": "assets/app-CCBbZZfh.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -17,7 +17,7 @@
       "resources/js/hero-3d.js"
     ],
     "css": [
-      "assets/app-CCGMAHEU.css"
+      "assets/app-CX4moXuE.css"
     ]
   },
   "resources/js/hero-3d.js": {

@@ -2,6 +2,11 @@
 
 Catatan perubahan website erlass.co.id. Format: tanggal, lalu perubahan per kelompok.
 
+## 2026-12-16: Kotak Angka Beranda Bisa Diatur
+
+### Ditambahkan
+- **Pengaturan Beranda › Kotak Angka**: kotak angka di bawah banner (Sekolah Mitra, Kontrak SP, Pilar, Kurikulum) kini diatur dari admin: angka, kalimat, warna, urutan, tambah/hapus kotak (maks. 8), dan sembunyikan. Kode `{sekolah}`, `{kontrak}`, `{kategori}` tetap dihitung otomatis.
+
 ## 2026-11-26: Navbar Baru, Bahasa Inggris, Banner Geser, Halaman LMS
 
 > **Saat deploy wajib menjalankan `php artisan migrate`** (kolom versi bahasa Inggris untuk produk dan artikel), lalu `php artisan optimize:clear`.

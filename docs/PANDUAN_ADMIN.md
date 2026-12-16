@@ -174,6 +174,7 @@ ID video YouTube adalah 11 karakter setelah `v=` atau `youtu.be/`.
 Menu: **Sistem › Pengaturan Beranda**.
 
 - **Hero (banner geser)**: slide pertama berisi label kecil, judul, kata yang diwarnai, deskripsi, teks dua tombol, dan foto. **Slide berikutnya** masing-masing berisi foto, label, judul, dan keterangan (bisa ditambah dan diurutkan).
+- **Kotak Angka**: kotak di bawah banner (mis. "407+ Sekolah Mitra Terverifikasi"). Tiap kotak berisi angka/teks besar, kalimat di bawahnya, dan warna. Bisa ditambah (maks. 8), dihapus, diurutkan, atau disembunyikan semua. Kode yang dihitung otomatis: `{sekolah}` (jumlah sekolah mitra), `{kontrak}` (total program/SP), `{kategori}` (kategori produk aktif), mis. `{sekolah}+`.
 - **Bagian Beranda**: untuk tiap bagian (Sekolah Mitra, Produk LMS, Solusi, Tentang Kami, Why Erlass, Program, Katalog Unggulan, Aktivitas, Kemitraan, Formulir) bisa mengubah label, judul, deskripsi, dan **menyembunyikan** bagian tersebut.
 - Tombol kanan atas: **Lihat Beranda** dan **Kembalikan ke Bawaan**.
 

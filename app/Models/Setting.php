@@ -91,6 +91,9 @@ class Setting extends Model
                 if (isset($value['hero']['slides'])) {
                     $merged['hero']['slides'] = array_values($value['hero']['slides']);
                 }
+                if (isset($value['stats']['items'])) {
+                    $merged['stats']['items'] = array_values($value['stats']['items']);
+                }
                 config(['homepage' => $merged]);
 
                 continue;

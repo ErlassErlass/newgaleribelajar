@@ -350,6 +350,52 @@ class AdminPanelTest extends TestCase
         $this->assertNull(Setting::find('homepage'));
     }
 
+    public function test_homepage_number_boxes_can_be_edited_and_added(): void
+    {
+        $this->actingAs($this->admin);
+        $schools = number_format(\App\Models\Partner::count(), 0, ',', '.');
+
+        // Default: the four boxes, numbers counted live
+        $this->get('/')->assertOk()
+            ->assertSee('Sekolah Mitra Terverifikasi')
+            ->assertSee($schools.'+')
+            ->assertSee('Kurikulum Merdeka &amp; P5', false);
+
+        Livewire::test(HomepageSettings::class)
+            ->fillForm(['stats.items' => [
+                ['value' => '{sekolah}+', 'label' => 'Sekolah Sudah Bergabung', 'color' => 'sky'],
+                ['value' => '100%', 'label' => 'Kurikulum Merdeka & P5', 'color' => 'blue'],
+                ['value' => '50+', 'label' => 'Instruktur Bersertifikat', 'color' => 'navy'],
+            ]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $items = Setting::find('homepage')->value['stats']['items'];
+        $this->assertCount(3, $items);
+        $this->assertSame([0, 1, 2], array_keys($items)); // stored as a plain list, not Repeater UUID keys
+        Setting::applyToConfig(); // settings are applied at boot; the test app does not reboot per request
+
+        $this->get('/')->assertOk()
+            ->assertSeeInOrder(['Sekolah Sudah Bergabung', 'Kurikulum Merdeka', 'Instruktur Bersertifikat'])
+            ->assertSee($schools.'+')
+            ->assertSee('50+')
+            ->assertDontSee('Kontrak SP Terlaksana');
+
+        // A box needs both texts
+        Livewire::test(HomepageSettings::class)
+            ->fillForm(['stats.items' => [['value' => '', 'label' => '', 'color' => 'sky']]])
+            ->call('save')
+            ->assertHasFormErrors();
+
+        // Hide the whole row
+        Livewire::test(HomepageSettings::class)
+            ->fillForm(['stats.visible' => false])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        Setting::applyToConfig();
+        $this->get('/')->assertOk()->assertDontSee('Instruktur Bersertifikat');
+    }
+
     public function test_activity_log_records_admin_changes_and_is_read_only(): void
     {
         $this->actingAs($this->admin);

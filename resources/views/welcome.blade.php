@@ -142,27 +142,40 @@
     @endif
 </section>
 
-{{-- Key numbers, right under the banner --}}
+{{-- Key numbers, right under the banner. Boxes, texts and colors: admin › Pengaturan Beranda › Kotak Angka --}}
+@php
+    $statItems = collect($hp['stats']['items'] ?? [])->filter(fn ($x) => filled($x['value'] ?? null))->values();
+    $statTokens = [
+        '{sekolah}' => number_format($totalSchools, 0, ',', '.'),
+        '{kontrak}' => number_format($totalDeals, 0, ',', '.'),
+        '{kategori}' => count($categories),
+    ];
+    $statColors = [
+        'sky' => ['box' => 'bg-[#8ecae6]/15 ring-[#8ecae6]/50', 'text' => 'text-[#219ebc]'],
+        'yellow' => ['box' => 'bg-[#ffb703]/15 ring-[#ffb703]/50', 'text' => 'text-[#c98a00]'],
+        'orange' => ['box' => 'bg-[#fb8500]/10 ring-[#fb8500]/40', 'text' => 'text-[#fb8500]'],
+        'blue' => ['box' => 'bg-[#219ebc]/10 ring-[#219ebc]/40', 'text' => 'text-[#0284c7]'],
+        'navy' => ['box' => 'bg-[#023047]/5 ring-[#023047]/25', 'text' => 'text-[#023047]'],
+    ];
+    // Columns on tablet/desktop so 1-8 boxes always fill whole rows as evenly as possible
+    $statCols = [
+        1 => 'md:grid-cols-1', 2 => 'md:grid-cols-2', 3 => 'md:grid-cols-3', 4 => 'md:grid-cols-4',
+        5 => 'md:grid-cols-3 lg:grid-cols-5', 6 => 'md:grid-cols-3', 7 => 'md:grid-cols-4', 8 => 'md:grid-cols-4',
+    ][min($statItems->count(), 8)] ?? 'md:grid-cols-4';
+@endphp
+@if(($hp['stats']['visible'] ?? true) && $statItems->isNotEmpty())
 <section class="relative bg-white border-b border-slate-100">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-0 py-8 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#8ecae6]/15 ring-1 ring-[#8ecae6]/50">
-            <p class="text-2xl sm:text-3xl font-black text-[#219ebc]">{{ $totalSchools }}+</p>
-            <p class="text-xs sm:text-sm text-slate-600 font-semibold">{{ __('Sekolah Mitra Terverifikasi') }}</p>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 {{ $statCols }} gap-4 sm:gap-6">
+        @foreach($statItems as $stat)
+        @php $c = $statColors[$stat['color'] ?? ''] ?? $statColors['sky']; @endphp
+        <div class="p-4 sm:p-5 rounded-2xl ring-1 {{ $c['box'] }}">
+            <p class="text-2xl sm:text-3xl font-black {{ $c['text'] }}">{{ strtr(__($stat['value']), $statTokens) }}</p>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold">{{ __($stat['label'] ?? '') }}</p>
         </div>
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#ffb703]/15 ring-1 ring-[#ffb703]/50">
-            <p class="text-2xl sm:text-3xl font-black text-[#c98a00]">{{ number_format($totalDeals, 0, ',', '.') }}+</p>
-            <p class="text-xs sm:text-sm text-slate-600 font-semibold">{{ __('Kontrak SP Terlaksana') }}</p>
-        </div>
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#fb8500]/10 ring-1 ring-[#fb8500]/40">
-            <p class="text-2xl sm:text-3xl font-black text-[#fb8500]">{{ count($categories) }} {{ __('Pilar') }}</p>
-            <p class="text-xs sm:text-sm text-slate-600 font-semibold">{{ __('Solusi Edukasi Digital') }}</p>
-        </div>
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#219ebc]/10 ring-1 ring-[#219ebc]/40">
-            <p class="text-2xl sm:text-3xl font-black text-[#0284c7]">100%</p>
-            <p class="text-xs sm:text-sm text-slate-600 font-semibold">{{ __('Kurikulum Merdeka & P5') }}</p>
-        </div>
+        @endforeach
     </div>
 </section>
+@endif
 
 <!-- ============================================
      SOCIAL PROOF MARQUEE — 400+ Sekolah Mitra SP Deals

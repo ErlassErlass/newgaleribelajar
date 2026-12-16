@@ -2,11 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Category;
+use App\Models\Partner;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -23,11 +26,21 @@ use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 /**
- * Homepage content: hero texts & slider photos, and each section's heading / visibility.
+ * Homepage content: hero texts & slider photos, the number boxes under the banner,
+ * and each section's heading / visibility.
  * Admin and Super Admin only. Saved to settings["homepage"], merged over config/homepage.php.
  */
 class HomepageSettings extends Page
 {
+    /** Colors for the number boxes under the banner (their classes live in welcome.blade.php). */
+    public const STAT_COLORS = [
+        'sky' => 'Biru muda',
+        'yellow' => 'Kuning',
+        'orange' => 'Oranye',
+        'blue' => 'Biru',
+        'navy' => 'Biru tua',
+    ];
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
@@ -106,9 +119,38 @@ class HomepageSettings extends Page
                             ->itemLabel(fn (array $state) => $state['tag'] ?? null)
                             ->columnSpanFull(),
                     ]),
+                    Tab::make('Kotak Angka')->icon('heroicon-o-chart-bar')->schema([
+                        Toggle::make('stats.visible')->label('Tampilkan kotak angka di bawah banner'),
+                        Repeater::make('stats.items')->label('Kotak')
+                            ->helperText(fn () => self::statTokensHelp())
+                            ->schema([
+                                TextInput::make('value')->label('Angka / teks besar')->required()->maxLength(30)
+                                    ->placeholder('{sekolah}+'),
+                                TextInput::make('label')->label('Kalimat di bawahnya')->required()->maxLength(60),
+                                Select::make('color')->label('Warna')->options(self::STAT_COLORS)
+                                    ->default('sky')->required()->native(false),
+                            ])
+                            ->columns(3)
+                            ->minItems(1)->maxItems(8)
+                            ->addActionLabel('Tambah kotak')
+                            ->reorderable()->collapsible()
+                            ->itemLabel(fn (array $state) => trim(($state['value'] ?? '').' · '.($state['label'] ?? ''), ' ·') ?: null),
+                    ]),
                     Tab::make('Bagian Beranda')->icon('heroicon-o-squares-2x2')->schema($sections),
                 ]),
             ]);
+    }
+
+    /** Explains the live codes, with today's values so the admin sees what each one shows. */
+    private static function statTokensHelp(): string
+    {
+        $n = fn (int $v) => number_format($v, 0, ',', '.');
+
+        return 'Isi angka langsung (mis. 100%, 50+) atau pakai kode yang dihitung otomatis: '
+            .'{sekolah} = jumlah sekolah mitra (sekarang '.$n(Partner::count()).'), '
+            .'{kontrak} = total program/SP sekolah mitra (sekarang '.$n((int) Partner::sum('total_deals')).'), '
+            .'{kategori} = kategori produk aktif (sekarang '.$n(Category::where('is_active', true)->count()).'). '
+            .'Maks. 8 kotak, seret untuk mengubah urutan.';
     }
 
     public function content(Schema $schema): Schema
@@ -132,7 +174,7 @@ class HomepageSettings extends Page
                 ->url(route('home'), true),
             Action::make('reset')->label('Kembalikan ke Bawaan')->color('danger')->icon('heroicon-o-arrow-uturn-left')
                 ->requiresConfirmation()
-                ->modalDescription('Semua teks, foto slider, dan pengaturan tampil/sembunyi di beranda dikembalikan ke bawaan.')
+                ->modalDescription('Semua teks, foto slider, kotak angka, dan pengaturan tampil/sembunyi di beranda dikembalikan ke bawaan.')
                 ->action(function () {
                     Setting::where('key', 'homepage')->first()?->delete();
                     config(['homepage' => require config_path('homepage.php')]);
@@ -146,6 +188,7 @@ class HomepageSettings extends Page
     {
         $state = $this->form->getState();
         $state['hero']['slides'] = array_values($state['hero']['slides'] ?? []);
+        $state['stats']['items'] = array_values($state['stats']['items'] ?? []);
         // Labels are form captions, not content
         foreach ($state['sections'] ?? [] as $key => $sec) {
             unset($state['sections'][$key]['label']);

@@ -25,6 +25,19 @@ return [
         ],
     ],
 
+    // Number boxes right under the banner. "value" may hold tokens that are counted live:
+    // {sekolah} = partner schools, {kontrak} = total programs (SP), {kategori} = active product categories.
+    // "color" is a key of App\Filament\Pages\HomepageSettings::STAT_COLORS.
+    'stats' => [
+        'visible' => true,
+        'items' => [
+            ['value' => '{sekolah}+', 'label' => 'Sekolah Mitra Terverifikasi', 'color' => 'sky'],
+            ['value' => '{kontrak}+', 'label' => 'Kontrak SP Terlaksana', 'color' => 'yellow'],
+            ['value' => '{kategori} Pilar', 'label' => 'Solusi Edukasi Digital', 'color' => 'orange'],
+            ['value' => '100%', 'label' => 'Kurikulum Merdeka & P5', 'color' => 'blue'],
+        ],
+    ],
+
     // Order here = order in the admin form. "visible" hides the whole section.
     'sections' => [
         'partners' => [

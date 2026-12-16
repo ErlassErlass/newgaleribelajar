@@ -111,6 +111,8 @@ Panduan ini juga tampil di panel admin, menu **Panduan** tepat di bawah Dashboar
   - *Slide pertama*: label, judul, kata yang diwarnai, deskripsi, teks dua tombol, dan foto.
   - *Slide berikutnya*: setiap slide berisi foto, label, judul, dan keterangan. Bisa ditambah, dihapus, dan diurutkan.
   - Pakai foto **landscape** yang terang, maks. 3 MB. Judul slide singkat, 3–6 kata, agar tidak terpotong di HP.
+- **Kotak Angka:** kotak angka di bawah banner. Ubah angka dan kalimatnya, pilih warna, tambah kotak (maks. 8), seret untuk mengurutkan, atau sembunyikan semuanya.
+  - Angka bisa diketik langsung (mis. `100%`, `50+`) atau memakai kode yang dihitung otomatis: `{sekolah}` = jumlah sekolah mitra, `{kontrak}` = total program/SP, `{kategori}` = kategori produk aktif. Contoh: `{sekolah}+` tampil sebagai "407+".
 - **Bagian Beranda:** ubah label, judul, dan deskripsi tiap bagian, atau **sembunyikan** bagian tertentu.
 - Tombol **Lihat Beranda** untuk mengecek hasil. Tombol **Kembalikan ke Bawaan** mengembalikan semua isi beranda ke awal. Hati-hati, isian Anda akan hilang.
 - Teks beranda yang Anda ubah tidak otomatis diterjemahkan ke mode EN. Minta developer menambahkan terjemahannya bila perlu.
