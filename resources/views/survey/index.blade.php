@@ -179,13 +179,37 @@
                         <span>Selesai</span>
                     </span>
                 </div>
+
+                <!-- Stepper Navigation Pills -->
+                <div id="survey-stepper" class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <button type="button" data-step-pill="0" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition border">
+                        <span>A. Identitas</span>
+                    </button>
+                    @foreach($sections as $sIdx => $sec)
+                        <button type="button" data-step-pill="{{ $sIdx + 1 }}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition border" title="{{ $sec['title'] }}">
+                            <span>B{{ $sIdx + 1 }}</span>
+                        </button>
+                    @endforeach
+                    <button type="button" data-step-pill="{{ count($sections) + 1 }}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition border">
+                        <span>C. Evaluasi</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- A. IDENTITAS RESPONDEN -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
-                <h2 class="text-lg font-bold text-[#023047] pb-3 mb-5 border-b border-slate-100">
-                    A. Identitas Responden
-                </h2>
+            <!-- Step Error Banner (client-side step validation) -->
+            <div id="survey-step-error" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                <span>Mohon lengkapi seluruh pertanyaan wajib (*) pada bagian ini sebelum melanjutkan.</span>
+            </div>
+
+            <!-- STEP 0: A. IDENTITAS RESPONDEN -->
+            <div data-survey-step="0" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 md:p-6">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                    <h2 class="text-lg font-bold text-[#023047]">
+                        A. Identitas Responden
+                    </h2>
+                    <span class="text-xs font-semibold text-slate-400">Bagian 1 dari {{ count($sections) + 2 }}</span>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div data-survey-q class="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -260,7 +284,7 @@
                 </div>
             </div>
 
-            <!-- B. PENILAIAN KEPUASAN PELANGGAN -->
+            <!-- B. PENILAIAN KEPUASAN PELANGGAN (1 kategori per langkah agar ringkas) -->
             @php
                 $scaleLabels = [
                     1 => 'Tidak Puas',
@@ -271,32 +295,34 @@
                 ];
             @endphp
 
-            <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 text-xs md:text-sm text-[#023047]">
-                <strong>B. Penilaian Kepuasan Pelanggan</strong> — Pilih skala <strong>1 (Tidak Puas)</strong> hingga <strong>5 (Sangat Puas)</strong> untuk setiap pernyataan di bawah ini.
-            </div>
+            @foreach($sections as $sIdx => $sec)
+                <div data-survey-step="{{ $sIdx + 1 }}" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-5 md:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#8ecae6]/20 text-[#023047] text-[11px] font-bold uppercase tracking-wider">
+                            B. Penilaian Kepuasan (Skala 1–5)
+                        </span>
+                        <span class="text-xs font-semibold text-slate-400">Bagian {{ $sIdx + 2 }} dari {{ count($sections) + 2 }}</span>
+                    </div>
+                    <h2 class="text-lg font-bold text-[#023047] mt-1">{{ $sec['title'] }}</h2>
+                    <p class="text-xs text-slate-500 pb-3 mb-4 border-b border-slate-100">{{ $sec['subtitle'] }}</p>
 
-            @foreach($sections as $sec)
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
-                    <h2 class="text-lg font-bold text-[#023047]">{{ $sec['title'] }}</h2>
-                    <p class="text-xs text-slate-500 pb-3 mb-5 border-b border-slate-100">{{ $sec['subtitle'] }}</p>
-
-                    <div class="space-y-4">
+                    <div class="space-y-3">
                         @foreach($sec['items'] as $idx => $stmt)
                             @php $fieldKey = "{$sec['key']}_{$idx}"; @endphp
-                            <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
-                                <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 transition-all duration-200">
+                                <div class="flex items-start justify-between gap-3 mb-2">
                                     <p class="text-sm font-semibold text-[#023047]">
                                         {{ $idx + 1 }}. {{ $stmt }} <span class="text-red-500">*</span>
                                     </p>
                                     <span data-q-status class="shrink-0 mt-0.5"></span>
                                 </div>
-                                <div class="grid grid-cols-5 gap-2">
+                                <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
                                     @foreach($scaleLabels as $val => $lbl)
                                         <label class="cursor-pointer">
                                             <input type="radio" name="scores[{{ $fieldKey }}]" value="{{ $val }}" class="peer sr-only" {{ old("scores.{$fieldKey}") == $val ? 'checked' : '' }} required>
-                                            <div class="rounded-xl border border-slate-200 bg-white hover:border-[#219ebc] hover:bg-sky-50 px-1 py-2.5 text-center peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition h-full flex flex-col items-center justify-center">
-                                                <span class="text-base font-extrabold leading-none">{{ $val }}</span>
-                                                <span class="text-[10px] md:text-[11px] leading-tight mt-1 opacity-90">{{ $lbl }}</span>
+                                            <div class="rounded-xl border border-slate-200 bg-white hover:border-[#219ebc] hover:bg-sky-50 px-1 py-2 text-center peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition h-full flex flex-col items-center justify-center">
+                                                <span class="text-sm sm:text-base font-extrabold leading-none">{{ $val }}</span>
+                                                <span class="text-[10px] leading-tight mt-0.5 opacity-90">{{ $lbl }}</span>
                                             </div>
                                         </label>
                                     @endforeach
@@ -308,10 +334,13 @@
             @endforeach
 
             <!-- C. EVALUASI DAN MASUKAN -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
-                <h2 class="text-lg font-bold text-[#023047] pb-3 mb-5 border-b border-slate-100">
-                    C. Evaluasi dan Masukan
-                </h2>
+            <div data-survey-step="{{ count($sections) + 1 }}" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-5 md:p-6">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                    <h2 class="text-lg font-bold text-[#023047]">
+                        C. Evaluasi dan Masukan
+                    </h2>
+                    <span class="text-xs font-semibold text-slate-400">Bagian {{ count($sections) + 2 }} dari {{ count($sections) + 2 }}</span>
+                </div>
                 <div class="space-y-4">
                     <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
                         <div class="flex items-start justify-between gap-3 mb-1.5">
@@ -360,9 +389,20 @@
                 </div>
             </div>
 
-            <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-[#ffb703] hover:bg-[#fb8500] text-[#023047] font-extrabold text-base shadow-md transition">
-                Kirim Survey Kepuasan
-            </button>
+            <!-- Step Navigation Controls -->
+            <div class="flex items-center justify-between gap-3 pt-2">
+                <button type="button" id="survey-prev-btn" class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-[#023047] font-bold text-sm transition">
+                    <span>← Sebelumnya</span>
+                </button>
+                <div class="ml-auto flex items-center gap-3">
+                    <button type="button" id="survey-next-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#219ebc] hover:bg-[#19829d] text-white font-bold text-sm shadow-md transition">
+                        <span>Lanjut Bagian Berikutnya →</span>
+                    </button>
+                    <button type="submit" id="survey-submit-btn" class="hidden py-3 px-7 rounded-2xl bg-gradient-to-r from-[#fb8500] to-[#ffb703] hover:from-[#e07600] hover:to-[#e6a500] text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                        Kirim Survey Kepuasan
+                    </button>
+                </div>
+            </div>
         </form>
 
         <script>
@@ -420,7 +460,103 @@
                     }
                 }
 
+                const steps = Array.from(form.querySelectorAll('[data-survey-step]'));
+                const pills = Array.from(form.querySelectorAll('[data-step-pill]'));
+                const prevBtn = document.getElementById('survey-prev-btn');
+                const nextBtn = document.getElementById('survey-next-btn');
+                const submitBtn = document.getElementById('survey-submit-btn');
+                const stepError = document.getElementById('survey-step-error');
+
+                let currentStep = 0;
                 let activeQuestion = null;
+
+                function isStepComplete(stepEl) {
+                    const requiredEls = stepEl.querySelectorAll('[required]');
+                    const groups = new Map();
+                    requiredEls.forEach(function (el) {
+                        const name = el.getAttribute('name') || el.id;
+                        if (!groups.has(name)) groups.set(name, []);
+                        groups.get(name).push(el);
+                    });
+
+                    let complete = true;
+                    groups.forEach(function (els) {
+                        const first = els[0];
+                        if (first.type === 'radio' || first.type === 'checkbox') {
+                            if (!els.some(function (i) { return i.checked; })) complete = false;
+                        } else {
+                            if (!first.value || first.value.trim() === '') complete = false;
+                        }
+                    });
+                    return complete;
+                }
+
+                function updateStepperPills() {
+                    pills.forEach(function (pill, idx) {
+                        const stepEl = steps[idx];
+                        const done = stepEl ? isStepComplete(stepEl) : false;
+                        const isCurrent = idx === currentStep;
+
+                        pill.classList.remove(
+                            'bg-slate-100', 'text-slate-500', 'border-slate-200',
+                            'bg-[#8ecae6]/30', 'text-[#023047]', 'border-[#219ebc]', 'ring-2', 'ring-[#219ebc]/25',
+                            'bg-[#219ebc]', 'text-white', 'border-[#219ebc]'
+                        );
+
+                        const baseLabel = pill.getAttribute('data-base-label') || pill.textContent.trim();
+                        pill.setAttribute('data-base-label', baseLabel);
+
+                        if (isCurrent) {
+                            pill.classList.add('bg-[#8ecae6]/30', 'text-[#023047]', 'border-[#219ebc]', 'ring-2', 'ring-[#219ebc]/25');
+                            pill.innerHTML = (done
+                                ? '<svg class="w-3.5 h-3.5 text-[#219ebc]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>'
+                                : '<span class="w-2 h-2 rounded-full bg-[#219ebc]"></span>') + '<span>' + baseLabel + '</span>';
+                        } else if (done) {
+                            pill.classList.add('bg-[#219ebc]', 'text-white', 'border-[#219ebc]');
+                            pill.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg><span>' + baseLabel + '</span>';
+                        } else {
+                            pill.classList.add('bg-slate-100', 'text-slate-500', 'border-slate-200');
+                            pill.innerHTML = '<span>' + baseLabel + '</span>';
+                        }
+                    });
+                }
+
+                function showStep(index, shouldScroll) {
+                    currentStep = Math.max(0, Math.min(index, steps.length - 1));
+                    steps.forEach(function (step, idx) {
+                        step.classList.toggle('hidden', idx !== currentStep);
+                    });
+
+                    prevBtn.classList.toggle('hidden', currentStep === 0);
+                    nextBtn.classList.toggle('hidden', currentStep === steps.length - 1);
+                    submitBtn.classList.toggle('hidden', currentStep !== steps.length - 1);
+                    stepError.classList.add('hidden');
+
+                    updateStepperPills();
+
+                    if (shouldScroll) {
+                        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+
+                prevBtn.addEventListener('click', function () {
+                    showStep(currentStep - 1, true);
+                });
+
+                nextBtn.addEventListener('click', function () {
+                    if (!isStepComplete(steps[currentStep])) {
+                        stepError.classList.remove('hidden');
+                        stepError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        return;
+                    }
+                    showStep(currentStep + 1, true);
+                });
+
+                pills.forEach(function (pill, idx) {
+                    pill.addEventListener('click', function () {
+                        showStep(idx, true);
+                    });
+                });
 
                 function isQuestionAnswered(box) {
                     const radios = box.querySelectorAll('input[type="radio"], input[type="checkbox"]');
@@ -491,14 +627,17 @@
                 form.addEventListener('input', function () {
                     updateProgress();
                     updateQuestionStates();
+                    updateStepperPills();
                 });
                 form.addEventListener('change', function () {
                     updateProgress();
                     updateQuestionStates();
+                    updateStepperPills();
                 });
 
                 updateProgress();
                 updateQuestionStates();
+                showStep(0, false);
             });
         </script>
     @endif
