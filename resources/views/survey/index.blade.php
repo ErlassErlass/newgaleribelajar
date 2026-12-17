@@ -163,6 +163,22 @@
                 <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="survey-progress-aria">
                     <div id="survey-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#219ebc] via-[#ffb703] to-[#fb8500] transition-all duration-300 ease-out"></div>
                 </div>
+                <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-400"></span>
+                        <span>Belum dikerjakan</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-[#0284c7]">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#8ecae6] border border-[#219ebc]"></span>
+                        <span>Sedang dikerjakan</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-[#219ebc] font-semibold">
+                        <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#219ebc] text-white">
+                            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <span>Selesai</span>
+                    </span>
+                </div>
             </div>
 
             <!-- A. IDENTITAS RESPONDEN -->
@@ -171,23 +187,35 @@
                     A. Identitas Responden
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">Nama Sekolah / Instansi <span class="text-red-500">*</span></label>
+                    <div data-survey-q class="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">Nama Sekolah / Instansi <span class="text-red-500">*</span></label>
+                            <span data-q-status class="shrink-0"></span>
+                        </div>
                         <input type="text" name="school_name" value="{{ old('school_name') }}" required placeholder="Contoh: SDIT Al-Azhar / SMPN 1 Jakarta"
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">Nama Lengkap (Opsional)</label>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">Nama Lengkap (Opsional)</label>
+                            <span data-q-status class="shrink-0"></span>
+                        </div>
                         <input type="text" name="respondent_name" value="{{ old('respondent_name') }}" placeholder="Contoh: Ibu Siti / Pak Budi"
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">No. WhatsApp (Opsional)</label>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">No. WhatsApp (Opsional)</label>
+                            <span data-q-status class="shrink-0"></span>
+                        </div>
                         <input type="text" name="respondent_phone" value="{{ old('respondent_phone') }}" placeholder="08xxxxxxxxxx"
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">1. Jabatan <span class="text-red-500">*</span></label>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">1. Jabatan <span class="text-red-500">*</span></label>
+                            <span data-q-status class="shrink-0"></span>
+                        </div>
                         <select name="jabatan" required onchange="document.getElementById('jabOther').classList.toggle('hidden', this.value !== 'Lainnya')"
                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
                             <option value="">-- Pilih Jabatan --</option>
@@ -196,10 +224,13 @@
                             @endforeach
                         </select>
                         <input type="text" id="jabOther" name="jabatan_other" value="{{ old('jabatan_other') }}" placeholder="Sebutkan jabatan..."
-                            class="mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm {{ old('jabatan') === 'Lainnya' ? '' : 'hidden' }}">
+                            class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm {{ old('jabatan') === 'Lainnya' ? '' : 'hidden' }}">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">2. Program Ekstrakurikuler <span class="text-red-500">*</span></label>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">2. Program Ekstrakurikuler <span class="text-red-500">*</span></label>
+                            <span data-q-status class="shrink-0"></span>
+                        </div>
                         <select name="program" required onchange="document.getElementById('progOther').classList.toggle('hidden', this.value !== 'Lainnya')"
                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">
                             <option value="">-- Pilih Program --</option>
@@ -208,15 +239,18 @@
                             @endforeach
                         </select>
                         <input type="text" id="progOther" name="program_other" value="{{ old('program_other') }}" placeholder="Sebutkan nama program..."
-                            class="mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm {{ old('program') === 'Lainnya' ? '' : 'hidden' }}">
+                            class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm {{ old('program') === 'Lainnya' ? '' : 'hidden' }}">
                     </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-[#023047] mb-2">3. Lama Kerja Sama <span class="text-red-500">*</span></label>
+                    <div data-survey-q class="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <label class="block text-sm font-semibold text-[#023047]">3. Lama Kerja Sama <span class="text-red-500">*</span></label>
+                            <span data-q-status class="shrink-0"></span>
+                        </div>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
                             @foreach(($sv['identity']['lama_kerjasama_options'] ?? ['Kurang dari 3 bulan', '3–6 bulan', '6–12 bulan', 'Lebih dari 1 tahun']) as $lama)
                                 <label class="cursor-pointer">
                                     <input type="radio" name="lama_kerjasama" value="{{ $lama }}" class="peer sr-only" {{ old('lama_kerjasama') === $lama ? 'checked' : '' }} required>
-                                    <div class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-center text-xs md:text-sm font-medium text-slate-700 peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition">
+                                    <div class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-center text-xs md:text-sm font-medium text-slate-700 peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition">
                                         {{ $lama }}
                                     </div>
                                 </label>
@@ -246,18 +280,21 @@
                     <h2 class="text-lg font-bold text-[#023047]">{{ $sec['title'] }}</h2>
                     <p class="text-xs text-slate-500 pb-3 mb-5 border-b border-slate-100">{{ $sec['subtitle'] }}</p>
 
-                    <div class="space-y-6">
+                    <div class="space-y-4">
                         @foreach($sec['items'] as $idx => $stmt)
                             @php $fieldKey = "{$sec['key']}_{$idx}"; @endphp
-                            <div>
-                                <p class="text-sm font-semibold text-[#023047] mb-2.5">
-                                    {{ $idx + 1 }}. {{ $stmt }} <span class="text-red-500">*</span>
-                                </p>
+                            <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                                <div class="flex items-start justify-between gap-3 mb-2.5">
+                                    <p class="text-sm font-semibold text-[#023047]">
+                                        {{ $idx + 1 }}. {{ $stmt }} <span class="text-red-500">*</span>
+                                    </p>
+                                    <span data-q-status class="shrink-0 mt-0.5"></span>
+                                </div>
                                 <div class="grid grid-cols-5 gap-2">
                                     @foreach($scaleLabels as $val => $lbl)
                                         <label class="cursor-pointer">
                                             <input type="radio" name="scores[{{ $fieldKey }}]" value="{{ $val }}" class="peer sr-only" {{ old("scores.{$fieldKey}") == $val ? 'checked' : '' }} required>
-                                            <div class="rounded-xl border border-slate-200 bg-slate-50 hover:border-[#219ebc] hover:bg-sky-50 px-1 py-2.5 text-center peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition h-full flex flex-col items-center justify-center">
+                                            <div class="rounded-xl border border-slate-200 bg-white hover:border-[#219ebc] hover:bg-sky-50 px-1 py-2.5 text-center peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition h-full flex flex-col items-center justify-center">
                                                 <span class="text-base font-extrabold leading-none">{{ $val }}</span>
                                                 <span class="text-[10px] md:text-[11px] leading-tight mt-1 opacity-90">{{ $lbl }}</span>
                                             </div>
@@ -276,34 +313,49 @@
                     C. Evaluasi dan Masukan
                 </h2>
                 <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">{{ $sv['evaluation']['apresiasi_label'] ?? '1. Apa hal yang paling Bapak/Ibu apresiasi dari penyelenggaraan program ekstrakurikuler kami?' }}</label>
-                        <textarea name="apresiasi" rows="2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('apresiasi') }}</textarea>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-start justify-between gap-3 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">{{ $sv['evaluation']['apresiasi_label'] ?? '1. Apa hal yang paling Bapak/Ibu apresiasi dari penyelenggaraan program ekstrakurikuler kami?' }}</label>
+                            <span data-q-status class="shrink-0 mt-0.5"></span>
+                        </div>
+                        <textarea name="apresiasi" rows="2" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('apresiasi') }}</textarea>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">{{ $sv['evaluation']['kendala_label'] ?? '2. Apa kendala atau kekurangan yang selama ini Bapak/Ibu rasakan dalam pelaksanaan program?' }}</label>
-                        <textarea name="kendala" rows="2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('kendala') }}</textarea>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-start justify-between gap-3 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">{{ $sv['evaluation']['kendala_label'] ?? '2. Apa kendala atau kekurangan yang selama ini Bapak/Ibu rasakan dalam pelaksanaan program?' }}</label>
+                            <span data-q-status class="shrink-0 mt-0.5"></span>
+                        </div>
+                        <textarea name="kendala" rows="2" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('kendala') }}</textarea>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">{{ $sv['evaluation']['aspek_peningkatan_label'] ?? '3. Aspek pelayanan apa yang menurut Bapak/Ibu paling perlu kami tingkatkan?' }}</label>
-                        <textarea name="aspek_peningkatan" rows="2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('aspek_peningkatan') }}</textarea>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-start justify-between gap-3 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">{{ $sv['evaluation']['aspek_peningkatan_label'] ?? '3. Aspek pelayanan apa yang menurut Bapak/Ibu paling perlu kami tingkatkan?' }}</label>
+                            <span data-q-status class="shrink-0 mt-0.5"></span>
+                        </div>
+                        <textarea name="aspek_peningkatan" rows="2" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('aspek_peningkatan') }}</textarea>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-2">{{ $sv['evaluation']['kesediaan_lanjut_label'] ?? '4. Apakah Bapak/Ibu bersedia melanjutkan kerja sama program ekstrakurikuler untuk periode berikutnya?' }} <span class="text-red-500">*</span></label>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <label class="block text-sm font-semibold text-[#023047]">{{ $sv['evaluation']['kesediaan_lanjut_label'] ?? '4. Apakah Bapak/Ibu bersedia melanjutkan kerja sama program ekstrakurikuler untuk periode berikutnya?' }} <span class="text-red-500">*</span></label>
+                            <span data-q-status class="shrink-0 mt-0.5"></span>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             @foreach(($sv['evaluation']['kesediaan_lanjut_options'] ?? ['Ya', 'Ya, dengan beberapa perbaikan', 'Masih mempertimbangkan', 'Tidak']) as $opt)
                                 <label class="cursor-pointer">
                                     <input type="radio" name="kesediaan_lanjut" value="{{ $opt }}" class="peer sr-only" {{ old('kesediaan_lanjut') === $opt ? 'checked' : '' }} required>
-                                    <div class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition">
+                                    <div class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 peer-checked:bg-[#023047] peer-checked:text-white peer-checked:border-[#023047] transition">
                                         {{ $opt }}
                                     </div>
                                 </label>
                             @endforeach
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-[#023047] mb-1">{{ $sv['evaluation']['saran_harapan_label'] ?? '5. Apa saran atau harapan Bapak/Ibu untuk pengembangan program ke depannya?' }}</label>
-                        <textarea name="saran_harapan" rows="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('saran_harapan') }}</textarea>
+                    <div data-survey-q class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+                        <div class="flex items-start justify-between gap-3 mb-1.5">
+                            <label class="block text-sm font-semibold text-[#023047]">{{ $sv['evaluation']['saran_harapan_label'] ?? '5. Apa saran atau harapan Bapak/Ibu untuk pengembangan program ke depannya?' }}</label>
+                            <span data-q-status class="shrink-0 mt-0.5"></span>
+                        </div>
+                        <textarea name="saran_harapan" rows="3" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#219ebc] focus:ring-2 focus:ring-[#219ebc]/20 outline-none">{{ old('saran_harapan') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -368,9 +420,85 @@
                     }
                 }
 
-                form.addEventListener('input', updateProgress);
-                form.addEventListener('change', updateProgress);
+                let activeQuestion = null;
+
+                function isQuestionAnswered(box) {
+                    const radios = box.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+                    if (radios.length > 0) {
+                        return Array.from(radios).some(function (r) { return r.checked; });
+                    }
+                    const field = box.querySelector('input:not([type="hidden"]), select, textarea');
+                    return field ? field.value.trim() !== '' : false;
+                }
+
+                function updateQuestionStates() {
+                    const boxes = form.querySelectorAll('[data-survey-q]');
+                    boxes.forEach(function (box) {
+                        const answered = isQuestionAnswered(box);
+                        const isActive = box === activeQuestion;
+                        const badge = box.querySelector('[data-q-status]');
+
+                        box.classList.remove(
+                            'bg-slate-50', 'border-slate-200',
+                            'bg-[#8ecae6]/30', 'border-[#219ebc]', 'ring-2', 'ring-[#219ebc]/25',
+                            'bg-sky-50/50', 'border-[#8ecae6]'
+                        );
+
+                        if (isActive && !answered) {
+                            // Sedang dikerjakan: biru lebih terang
+                            box.classList.add('bg-[#8ecae6]/30', 'border-[#219ebc]', 'ring-2', 'ring-[#219ebc]/25');
+                            if (badge) {
+                                badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#219ebc]/15 text-[#0284c7] text-[11px] font-bold">Sedang diisi</span>';
+                            }
+                        } else if (answered) {
+                            // Selesai: ditandai centang biru (jika sedang aktif juga tetap tampil highlight biru)
+                            if (isActive) {
+                                box.classList.add('bg-[#8ecae6]/30', 'border-[#219ebc]', 'ring-2', 'ring-[#219ebc]/25');
+                            } else {
+                                box.classList.add('bg-sky-50/50', 'border-[#8ecae6]');
+                            }
+                            if (badge) {
+                                badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#219ebc] text-white text-[11px] font-bold shadow-xs">' +
+                                    '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' +
+                                    '<span>Selesai</span></span>';
+                            }
+                        } else {
+                            // Belum dikerjakan: abu-abu
+                            box.classList.add('bg-slate-50', 'border-slate-200');
+                            if (badge) {
+                                badge.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-500 text-[11px] font-semibold">Belum diisi</span>';
+                            }
+                        }
+                    });
+                }
+
+                form.addEventListener('focusin', function (e) {
+                    const box = e.target.closest('[data-survey-q]');
+                    if (box) {
+                        activeQuestion = box;
+                        updateQuestionStates();
+                    }
+                });
+
+                form.addEventListener('pointerdown', function (e) {
+                    const box = e.target.closest('[data-survey-q]');
+                    if (box) {
+                        activeQuestion = box;
+                        updateQuestionStates();
+                    }
+                });
+
+                form.addEventListener('input', function () {
+                    updateProgress();
+                    updateQuestionStates();
+                });
+                form.addEventListener('change', function () {
+                    updateProgress();
+                    updateQuestionStates();
+                });
+
                 updateProgress();
+                updateQuestionStates();
             });
         </script>
     @endif
