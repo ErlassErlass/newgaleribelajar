@@ -43,8 +43,25 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('survey.store') }}" class="space-y-6">
+        <form id="survey-form" method="POST" action="{{ route('survey.store') }}" class="space-y-6">
             @csrf
+
+            <!-- Sticky Progress Bar -->
+            <div class="sticky top-20 z-30 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-sm px-5 py-3.5">
+                <div class="flex items-center justify-between gap-4 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#023047]">Progres Pengisian</span>
+                        <span id="survey-progress-status" class="hidden sm:inline-block text-xs font-medium text-slate-500">· Mulai mengisi</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span id="survey-progress-count" class="text-slate-600">0 / 0 wajib</span>
+                        <span id="survey-progress-pct" class="px-2 py-0.5 rounded-full bg-[#8ecae6]/25 text-[#023047]">0%</span>
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="survey-progress-aria">
+                    <div id="survey-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#219ebc] via-[#ffb703] to-[#fb8500] transition-all duration-300 ease-out"></div>
+                </div>
+            </div>
 
             <!-- A. IDENTITAS RESPONDEN -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
@@ -193,6 +210,67 @@
                 Kirim Survey Kepuasan
             </button>
         </form>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('survey-form');
+                if (!form) return;
+
+                const bar = document.getElementById('survey-progress-bar');
+                const aria = document.getElementById('survey-progress-aria');
+                const countEl = document.getElementById('survey-progress-count');
+                const pctEl = document.getElementById('survey-progress-pct');
+                const statusEl = document.getElementById('survey-progress-status');
+
+                function updateProgress() {
+                    const requiredEls = form.querySelectorAll('[required]');
+                    const groups = new Map();
+
+                    requiredEls.forEach(function (el) {
+                        const name = el.getAttribute('name') || el.id;
+                        if (!groups.has(name)) groups.set(name, []);
+                        groups.get(name).push(el);
+                    });
+
+                    let total = groups.size;
+                    let filled = 0;
+
+                    groups.forEach(function (els) {
+                        const first = els[0];
+                        if (first.type === 'radio' || first.type === 'checkbox') {
+                            if (els.some(function (item) { return item.checked; })) filled++;
+                        } else {
+                            if (first.value && first.value.trim() !== '') filled++;
+                        }
+                    });
+
+                    const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+
+                    bar.style.width = pct + '%';
+                    aria.setAttribute('aria-valuenow', String(pct));
+                    countEl.textContent = filled + ' / ' + total + ' wajib';
+                    pctEl.textContent = pct + '%';
+
+                    if (pct === 100) {
+                        bar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300 ease-out';
+                        pctEl.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                        statusEl.textContent = '· Semua isian wajib lengkap!';
+                    } else if (pct > 0) {
+                        bar.className = 'h-full rounded-full bg-gradient-to-r from-[#219ebc] via-[#ffb703] to-[#fb8500] transition-all duration-300 ease-out';
+                        pctEl.className = 'px-2 py-0.5 rounded-full bg-[#8ecae6]/25 text-[#023047]';
+                        statusEl.textContent = '· Sedang mengisi...';
+                    } else {
+                        bar.className = 'h-full rounded-full bg-gradient-to-r from-[#219ebc] via-[#ffb703] to-[#fb8500] transition-all duration-300 ease-out';
+                        pctEl.className = 'px-2 py-0.5 rounded-full bg-[#8ecae6]/25 text-[#023047]';
+                        statusEl.textContent = '· Mulai mengisi';
+                    }
+                }
+
+                form.addEventListener('input', updateProgress);
+                form.addEventListener('change', updateProgress);
+                updateProgress();
+            });
+        </script>
     @endif
 </div>
 @endsection
