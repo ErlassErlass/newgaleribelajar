@@ -5,15 +5,16 @@
 
 @section('content')
 @php $sv = $survey ?? \App\Models\PublicSurvey::surveyConfig(); @endphp
-<div class="bg-gradient-to-br from-[#023047] via-[#034060] to-[#0a4d6e] text-white py-12 md:py-16">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+<div class="relative overflow-hidden bg-[#023047] bg-cover bg-center text-white py-12 md:py-16" style="background-image: url('{{ asset('img/survey-banner.jpg') }}');">
+    <div class="absolute inset-0 bg-gradient-to-r from-[#023047]/65 via-[#023047]/45 to-[#023047]/20 pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
         @if(filled($sv['header']['badge'] ?? null))
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#ffb703] text-xs font-semibold uppercase tracking-wider mb-3">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[#ffb703] text-xs font-semibold uppercase tracking-wider mb-3">
             {{ $sv['header']['badge'] }}
         </span>
         @endif
-        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight mb-3">{{ $sv['header']['title'] ?? 'Survey Kepuasan Pelanggan' }}</h1>
-        <p class="text-slate-200 text-sm md:text-base max-w-2xl mx-auto">
+        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight mb-3 drop-shadow-sm">{{ $sv['header']['title'] ?? 'Survey Kepuasan Pelanggan' }}</h1>
+        <p class="text-slate-100 text-sm md:text-base max-w-2xl mx-auto drop-shadow-xs">
             {{ $sv['header']['subtitle'] ?? '' }}
         </p>
     </div>
