@@ -54,6 +54,7 @@ class Setting extends Model
         'comments_auto_approve' => 'Komentar tampil otomatis',
         'blocked_words_extra' => 'Kata terlarang tambahan',
         'homepage' => 'Pengaturan Beranda',
+        'survey' => 'Pengaturan Survey',
     ];
 
     public function activityLabel(): string
@@ -94,7 +95,29 @@ class Setting extends Model
                 if (isset($value['stats']['items'])) {
                     $merged['stats']['items'] = array_values($value['stats']['items']);
                 }
+                foreach (['solutions', 'tentang', 'why-erlass', 'program', 'collaborate'] as $secKey) {
+                    if (isset($value['sections'][$secKey]['items'])) {
+                        $merged['sections'][$secKey]['items'] = array_values($value['sections'][$secKey]['items']);
+                    }
+                }
                 config(['homepage' => $merged]);
+
+                continue;
+            }
+            if ($key === 'survey' && is_array($value)) {
+                $merged = array_replace_recursive(config('survey', []), $value);
+                foreach (['jabatan_options', 'program_options', 'lama_kerjasama_options'] as $optKey) {
+                    if (isset($value['identity'][$optKey])) {
+                        $merged['identity'][$optKey] = array_values($value['identity'][$optKey]);
+                    }
+                }
+                if (isset($value['likert_sections'])) {
+                    $merged['likert_sections'] = array_values($value['likert_sections']);
+                }
+                if (isset($value['evaluation']['kesediaan_lanjut_options'])) {
+                    $merged['evaluation']['kesediaan_lanjut_options'] = array_values($value['evaluation']['kesediaan_lanjut_options']);
+                }
+                config(['survey' => $merged]);
 
                 continue;
             }

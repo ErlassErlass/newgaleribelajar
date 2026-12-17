@@ -457,6 +457,54 @@ class AdminPanelTest extends TestCase
             ->assertSee('Komunitas Guru');
     }
 
+    public function test_survey_questions_and_results_admin_pages(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->get('/admin/survey-settings')->assertOk();
+        $this->get('/admin/public-surveys')->assertOk();
+
+        Livewire::test(\App\Filament\Pages\SurveySettings::class)
+            ->fillForm([
+                'header.title' => 'Survey Kepuasan Sekolah 2026',
+                'identity.jabatan_options' => ['Kepala Sekolah', 'Guru TIK'],
+                'likert_sections' => [[
+                    'title' => '1. Kualitas Layanan Baru',
+                    'key' => 'layanan_baru',
+                    'subtitle' => 'Penilaian layanan terbaru.',
+                    'items' => [['text' => 'Materi sangat mudah diikuti oleh siswa.']],
+                ]],
+                'evaluation.apresiasi_label' => 'Apa hal terbaik dari layanan kami?',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        Setting::applyToConfig();
+
+        $this->get('/survey')->assertOk()
+            ->assertSee('Survey Kepuasan Sekolah 2026')
+            ->assertSee('1. Kualitas Layanan Baru')
+            ->assertSee('Materi sangat mudah diikuti oleh siswa.')
+            ->assertSee('Apa hal terbaik dari layanan kami?');
+
+        $this->post('/survey', [
+            'school_name' => 'SDN Uji Coba 01',
+            'jabatan' => 'Kepala Sekolah',
+            'program' => 'Coding',
+            'lama_kerjasama' => '3–6 bulan',
+            'scores' => ['layanan_baru_0' => 5],
+            'kesediaan_lanjut' => 'Ya',
+        ])->assertRedirect('/survey');
+
+        $this->assertDatabaseHas('public_surveys', [
+            'school_name' => 'SDN Uji Coba 01',
+            'avg_score' => 5.0,
+            'satisfaction_pct' => 100.0,
+        ]);
+
+        $this->get('/admin/public-surveys')->assertOk()->assertSee('SDN Uji Coba 01');
+    }
+
     public function test_activity_log_records_admin_changes_and_is_read_only(): void
     {
         $this->actingAs($this->admin);
