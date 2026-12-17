@@ -21,15 +21,117 @@
 
 <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 md:py-12 -mt-6">
     @if(session('survey_success'))
+        <!-- Popup Thanks Card Modal -->
+        <div id="survey-thanks-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#023047]/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="thanks-heading">
+            <div class="relative w-full max-w-lg bg-white rounded-3xl border-2 border-[#219ebc] shadow-2xl pt-12 pb-8 px-6 sm:px-9 text-center my-10 animate-[fadeIn_0.25s_ease-out]">
+                <!-- Close Button -->
+                <button type="button" onclick="document.getElementById('survey-thanks-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-[#023047] flex items-center justify-center transition" aria-label="Tutup popup">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+
+                <!-- Overlapping Top Checkmark Badge with Burst Rays -->
+                <div class="absolute -top-10 left-1/2 -translate-x-1/2 flex items-center justify-center">
+                    <div class="relative flex items-center justify-center">
+                        <!-- Left burst rays -->
+                        <svg class="w-8 h-8 text-emerald-500 -mr-1" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path d="M22 8L12 4M20 16H8M22 24L12 28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <!-- Main green circle -->
+                        <div class="w-20 h-20 rounded-full bg-white p-1.5 shadow-lg ring-1 ring-emerald-200 flex items-center justify-center">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white shadow-inner">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                        </div>
+                        <!-- Right burst rays -->
+                        <svg class="w-8 h-8 text-emerald-500 -ml-1" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path d="M10 8L20 4M12 16H24M10 24L20 28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Heading + Curved Orange Accent -->
+                <h2 id="thanks-heading" class="text-3xl sm:text-4xl font-extrabold text-[#023047] tracking-tight">
+                    Terima Kasih!
+                </h2>
+                <svg class="w-56 h-3 mx-auto mt-1 text-[#fb8500]" viewBox="0 0 220 12" fill="none" aria-hidden="true">
+                    <path d="M4 9C65 2 155 2 216 9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+
+                <h3 class="text-lg sm:text-xl font-bold text-[#023047] mt-2">
+                    Survey Berhasil Dikirim
+                </h3>
+
+                <!-- Green Status Pill -->
+                <div class="mt-3">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        Jawaban Anda telah tersimpan
+                    </span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                    {{ session('survey_success') }}
+                </p>
+
+                <!-- Sky Blue Participation Box -->
+                <div class="mt-5 rounded-2xl bg-[#8ecae6]/20 border border-[#8ecae6]/60 p-4 flex items-center gap-3.5 text-left">
+                    <div class="shrink-0 pr-3.5 border-r border-[#219ebc]/30 text-[#219ebc]">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-[#023047]">Terima kasih atas partisipasi Anda.</p>
+                        <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed mt-0.5">
+                            Terima kasih telah meluangkan waktu untuk memberikan penilaian dan masukan bagi peningkatan kualitas layanan kami.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tagline + Orange Swoosh -->
+                <div class="mt-5">
+                    <p class="text-base sm:text-lg font-extrabold italic text-[#023047]">
+                        Masukan Anda, Kemajuan Kami.
+                    </p>
+                    <svg class="w-48 h-2.5 mx-auto mt-0.5 text-[#ffb703]" viewBox="0 0 200 10" fill="none" aria-hidden="true">
+                        <path d="M4 7C60 2 140 2 196 7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Corporate Signature -->
+                <div class="mt-4">
+                    <p class="text-xs sm:text-sm font-bold text-[#023047]">PT. Erlass Prokreatif Indonesia</p>
+                    <p class="text-[11px] text-slate-500">ERLASS | Education &amp; Innovation</p>
+                </div>
+
+                <!-- Primary & Secondary Actions -->
+                <div class="mt-6 flex flex-col items-center gap-2.5">
+                    <a href="{{ route('home') }}" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#fb8500] to-[#ffb703] hover:from-[#e07600] hover:to-[#e6a500] text-white font-bold text-sm shadow-lg shadow-orange-500/25 hover:-translate-y-0.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span>Kembali ke Beranda</span>
+                    </a>
+                    <a href="{{ route('survey.index') }}" class="text-xs font-semibold text-[#219ebc] hover:text-[#023047] transition">
+                        Isi Survey Lainnya
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline fallback card if popup closed -->
         <div class="bg-white border border-emerald-200 rounded-2xl shadow-lg p-8 text-center">
             <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
             </div>
             <h2 class="text-xl font-bold text-[#023047] mb-2">Survey Berhasil Dikirim</h2>
             <p class="text-slate-600 text-sm mb-6">{{ session('survey_success') }}</p>
-            <a href="{{ route('survey.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-[#023047] text-white text-sm font-semibold hover:bg-[#034060] transition">
-                Isi Survey Lainnya
-            </a>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="{{ route('home') }}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#fb8500] to-[#ffb703] text-white text-sm font-bold shadow transition">
+                    Kembali ke Beranda
+                </a>
+                <a href="{{ route('survey.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-[#023047] text-white text-sm font-semibold hover:bg-[#034060] transition">
+                    Isi Survey Lainnya
+                </a>
+            </div>
         </div>
     @else
         @if($errors->any())
